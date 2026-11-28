@@ -1,24 +1,14 @@
 import React, { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import Button from "./Button";
+import { motion as Motion } from "motion/react";
 
 const INQUIRY_TOPICS = [
   { id: "fulltime", label: "Full-Time Role", icon: "ri-briefcase-line" },
   { id: "freelance", label: "Freelance Project", icon: "ri-code-box-line" },
-  { id: "ai", label: "AI & Full-Stack", icon: "ri-sparkling-fill" },
-  { id: "chat", label: "Coffee & Chat 👋", icon: "ri-chat-smile-2-line" },
+  { id: "ai", label: "AI & Full-Stack", icon: "ri-sparkling-line" },
+  { id: "chat", label: "Quick Chat", icon: "ri-chat-smile-2-line" },
 ];
 
-/**
- * EmailForm
- * 
- * Luxury Studio Terminal Contact Form:
- * - Obsidian glass macOS chrome matching the portfolio's Project & Hero aesthetics.
- * - Quick inquiry topic selectors for seamless UX.
- * - Dark high-contrast inputs with monospace indices (01, 02, 03).
- * - Full asynchronous feedback (in-place animated success/error states, zero native alerts).
- * - Fully accessible and resilient with mailto direct fallback.
- */
 const EmailForm = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -49,12 +39,11 @@ const EmailForm = () => {
         formRef.current,
         import.meta.env.VITE_EMAIL_PUBLIC_KEY
       );
-
       setStatus("success");
     } catch (error) {
       console.error("EmailJS Error:", error);
       setStatus("error");
-      setErrorMessage("Service is temporarily unreachable. Please use the direct mailto link below.");
+      setErrorMessage("Service is temporarily unreachable. Please use the direct mail link below.");
     }
   };
 
@@ -68,70 +57,56 @@ const EmailForm = () => {
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto rounded-[24px] sm:rounded-[28px] overflow-hidden bg-[#0d0d15]/90 backdrop-blur-xl border border-white/[0.09] shadow-[0_25px_60px_rgba(0,0,0,0.85)] flex flex-col transition-all duration-500">
-      
-      {/* =========================================================================
-          1. LUXURY MACOS TERMINAL HEADER CHROME
-          ========================================================================= */}
-      <div className="h-11 px-4 sm:px-5 bg-[#12121e] border-b border-white/[0.07] flex items-center justify-between select-none">
-        
-        {/* macOS Traffic Lights */}
-        <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/80 hover:bg-[#ff5f56] transition-colors" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]/80 hover:bg-[#ffbd2e] transition-colors" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]/80 hover:bg-[#27c93f] transition-colors" />
+    <div className="w-full rounded-3xl bg-white border border-[#111318]/[0.09] shadow-[0_12px_40px_rgba(17,19,24,0.05)] overflow-hidden">
+      {/* Clean Header Bar */}
+      <div className="px-6 py-4 bg-[#FAF9F6] border-b border-[#111318]/[0.07] flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="font-mono text-[11px] font-medium text-[#4B5162] tracking-wider uppercase">
+            Direct Message
+          </span>
         </div>
-
-        {/* Minimalist Terminal URL Badge */}
-        <div className="flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06] text-[10px] font-mono text-neutral-300 tracking-wider">
-          <i className="ri-lock-line text-[10px] text-emerald-400" />
-          <span>contact://send-message</span>
-        </div>
-
-        {/* Response SLA Badge */}
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400 uppercase tracking-wider">
-          <span className="hidden sm:inline">Resp. &lt; 24h</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-        </div>
+        <span className="font-mono text-[11px] text-[#767D8E]">
+          Usually replies &lt; 24h
+        </span>
       </div>
 
-      {/* =========================================================================
-          2. FORM BODY / DYNAMIC STATES
-          ========================================================================= */}
-      <div className="p-5 sm:p-7 md:p-8 flex-1 flex flex-col justify-between">
-        
-        {/* SUCCESS STATE */}
+      <div className="p-6 sm:p-8">
         {status === "success" ? (
-          <div className="py-10 text-center flex flex-col items-center justify-center gap-4 animate-fadeIn">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl shadow-[0_0_30px_rgba(16,185,129,0.2)]">
-              <i className="ri-check-line font-bold" />
+          <Motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="py-10 text-center flex flex-col items-center justify-center gap-4"
+          >
+            <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 text-xl">
+              <i className="ri-check-line" />
             </div>
 
             <div>
-              <h3 className="font-[tango] text-2xl text-white tracking-wide">
-                Message Dispatched!
+              <h3 className="font-headline font-bold text-xl text-[#111318]">
+                Message sent!
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-400 font-normal mt-1.5 max-w-sm mx-auto leading-relaxed">
-                Thank you for reaching out, <span className="text-white font-medium">{name || "friend"}</span>. Your message has been routed to my personal inbox. I'll get back to you within 24 hours.
+              <p className="text-sm text-[#4B5162] mt-1.5 max-w-sm mx-auto leading-relaxed">
+                Thanks for reaching out, <span className="font-medium text-[#111318]">{name || "friend"}</span>. I&apos;ve received your note and will get back to you soon.
               </p>
             </div>
 
             <button
+              type="button"
               onClick={handleReset}
-              className="mt-4 px-5 py-2.5 rounded-xl font-mono text-xs font-semibold text-neutral-300 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-white/25 transition-all cursor-pointer"
+              className="mt-2 px-5 py-2.5 rounded-full font-medium text-xs text-[#111318] bg-[#FAF9F6] hover:bg-[#F2F0EB] border border-[#111318]/[0.1] transition-colors cursor-pointer"
             >
-              ← Send Another Message
+              Send another message
             </button>
-          </div>
+          </Motion.div>
         ) : (
           <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
-            
-            {/* Quick Topic Selectors */}
+            {/* Topic Selector */}
             <div>
-              <label className="block text-[10px] font-mono tracking-[0.2em] uppercase text-neutral-400 mb-2">
-                What can I help you with?
-              </label>
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#767D8E] mb-2.5">
+                Topic
+              </span>
+              <div className="flex flex-wrap gap-2">
                 {INQUIRY_TOPICS.map((topic) => {
                   const isSelected = selectedTopic === topic.id;
                   return (
@@ -139,13 +114,13 @@ const EmailForm = () => {
                       key={topic.id}
                       type="button"
                       onClick={() => handleTopicClick(topic.id, topic.label)}
-                      className={`px-3 py-1.5 rounded-lg font-mono text-[11px] sm:text-xs flex items-center gap-1.5 border transition-all duration-200 cursor-pointer text-left ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 border transition-all duration-200 cursor-pointer ${
                         isSelected
-                          ? "bg-[#f05038]/15 border-[#f05038] text-white shadow-[0_0_15px_rgba(240,80,56,0.2)]"
-                          : "bg-white/[0.03] border-white/[0.08] text-neutral-400 hover:text-white hover:border-white/20"
+                          ? "bg-[#111318] border-[#111318] text-white shadow-xs"
+                          : "bg-[#FAF9F6] border-[#111318]/[0.08] text-[#4B5162] hover:text-[#111318] hover:border-[#111318]/[0.2]"
                       }`}
                     >
-                      <i className={`${topic.icon} text-xs text-[#f05038]`} />
+                      <i className={`${topic.icon} text-xs ${isSelected ? "text-[#A5B4FC]" : "text-[#4F46E5]"}`} />
                       <span>{topic.label}</span>
                     </button>
                   );
@@ -153,101 +128,106 @@ const EmailForm = () => {
               </div>
             </div>
 
-            {/* Field 01: Name */}
+            {/* Name */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-mono tracking-[0.2em] uppercase text-neutral-400">
-                  01 / Your Name <span className="text-[#f05038]">*</span>
-                </label>
-              </div>
+              <label
+                htmlFor="contact-name"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#767D8E] mb-1.5"
+              >
+                Your Name <span className="text-[#EA580C]">*</span>
+              </label>
               <input
+                id="contact-name"
                 type="text"
                 name="name"
-                placeholder="e.g. Alex Mercer"
+                placeholder="Alex Mercer"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-[#f05038] focus:bg-white/[0.06] outline-none text-white placeholder:text-neutral-600 text-sm font-sans transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#111318]/[0.09] focus:bg-white focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/10 outline-none text-sm text-[#111318] placeholder:text-[#9CA3AF] transition-all"
               />
             </div>
 
-            {/* Field 02: Email */}
+            {/* Email */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-mono tracking-[0.2em] uppercase text-neutral-400">
-                  02 / Your Email <span className="text-[#f05038]">*</span>
-                </label>
-              </div>
+              <label
+                htmlFor="contact-email"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#767D8E] mb-1.5"
+              >
+                Email Address <span className="text-[#EA580C]">*</span>
+              </label>
               <input
+                id="contact-email"
                 type="email"
                 name="email"
-                placeholder="e.g. alex@studio.design"
+                placeholder="alex@company.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-[#f05038] focus:bg-white/[0.06] outline-none text-white placeholder:text-neutral-600 text-sm font-sans transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#111318]/[0.09] focus:bg-white focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/10 outline-none text-sm text-[#111318] placeholder:text-[#9CA3AF] transition-all"
               />
             </div>
 
-            {/* Field 03: Message */}
+            {/* Message */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-mono tracking-[0.2em] uppercase text-neutral-400">
-                  03 / Project Scope &amp; Details <span className="text-[#f05038]">*</span>
-                </label>
-              </div>
+              <label
+                htmlFor="contact-message"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#767D8E] mb-1.5"
+              >
+                Message <span className="text-[#EA580C]">*</span>
+              </label>
               <textarea
+                id="contact-message"
                 rows="4"
                 required
                 name="message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell me about your product vision, timeline, or engineering opportunity..."
-                className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-[#f05038] focus:bg-white/[0.06] outline-none text-white placeholder:text-neutral-600 text-sm font-sans resize-none transition-all"
+                placeholder="Tell me about the role, project, or idea you'd like to discuss..."
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#111318]/[0.09] focus:bg-white focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/10 outline-none text-sm text-[#111318] placeholder:text-[#9CA3AF] resize-none transition-all"
               />
             </div>
 
-            {/* Error Message with Mailto Fallback */}
             {status === "error" && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span>{errorMessage}</span>
                 <a
-                  href={`mailto:chaturvediratnesh16@gmail.com?subject=Portfolio%20Inquiry%20from%20${encodeURIComponent(name || 'Visitor')}&body=${encodeURIComponent(message)}`}
-                  className="font-bold underline text-white hover:text-rose-200 shrink-0"
+                  href={`mailto:chaturvediratnesh16@gmail.com?subject=Portfolio%20Inquiry%20from%20${encodeURIComponent(name || "Visitor")}&body=${encodeURIComponent(message)}`}
+                  className="font-semibold underline text-rose-900 shrink-0"
                 >
-                  Send via Mail App ↗
+                  Open Mail App ↗
                 </a>
               </div>
             )}
 
-            {/* Submit Action */}
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <Button
+            {/* Submit */}
+            <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <Motion.button
                 type="submit"
-                isButton={true}
                 disabled={status === "submitting"}
-                content={status === "submitting" ? "Transmitting..." : "Send Message"}
-                hoverContent={status === "submitting" ? "TRANSMITTING..." : "DISPATCH NOW ✉"}
-                variant="primary"
-                size="md"
-                className="w-full sm:w-auto"
-                icon={
-                  status === "submitting" ? (
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#111318] hover:bg-[#4F46E5] disabled:opacity-60 text-white text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer shadow-sm"
+              >
+                {status === "submitting" ? (
+                  <>
                     <i className="ri-loader-4-line animate-spin text-sm" />
-                  ) : (
-                    <i className="ri-send-plane-fill text-sm" />
-                  )
-                }
-              />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Send Message</span>
+                    <i className="ri-send-plane-fill text-xs" />
+                  </>
+                )}
+              </Motion.button>
 
-              <span className="text-[10px] font-mono text-neutral-500 text-center sm:text-right">
-                Encrypted &bull; Direct to Inbox
+              <span className="font-mono text-[11px] text-[#767D8E] text-center sm:text-right">
+                Direct to inbox
               </span>
             </div>
-
           </form>
         )}
-
       </div>
     </div>
   );

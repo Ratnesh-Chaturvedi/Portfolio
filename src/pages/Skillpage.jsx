@@ -1,95 +1,62 @@
-import React, { useState, useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import InteractiveGlobe from "../components/InteractiveGlobe";
-import { CONTINENTS_DATA } from "../assets/data/continentSkillsData";
+import React from "react";
+import { motion as Motion } from "motion/react";
+import { SKILL_GROUPS } from "../assets/data/portfolioData";
+import { Reveal, SectionHeader } from "../components/MotionPrimitives";
 
-/**
- * Skillpage (#skills)
- * 
- * Features:
- * - Pinned staged scroll experience: as you scroll down, the real 3D dot-matrix globe
- *   rotates continuously across Earth, sequentially revealing all 7 continental skill domains
- *   until all skills are shown.
- * - Pure SVG motion-graphics animation: animated glowing constellation laser beams branch out
- *   from the active continent beacon on the 3D globe to floating tech logos.
- * - Zero card containers, zero boxes, zero full-screen blur: the 3D globe stays centered,
- *   crisp, and interactive throughout.
- * - Direct interactive continent click on the 3D globe to smoothly rotate to any domain.
- * - Pinned #skills tag animation stays firmly at top-4 left-4 throughout the entire scroll.
- */
 const Skillpage = () => {
-  const sectionRef = useRef(null);
-  const [activeContinent, setActiveContinent] = useState(CONTINENTS_DATA[0]);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  // Staged ScrollTrigger Pinning: pins the section while the user scrolls through all 8 skill groups
-  useGSAP(
-    () => {
-      // Section pin & scroll driver across all 8 skill groups
-      let lastProgress = -1;
-      let lastStep = -1;
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "+=3800", // Generous runway for all 8 domains
-          pin: true,
-          pinSpacing: true,
-          scrub: 0.5,
-          onUpdate: (self) => {
-            if (Math.abs(self.progress - lastProgress) > 0.002) {
-              lastProgress = self.progress;
-              setScrollProgress(self.progress);
-            }
-            const stepIndex = Math.min(
-              CONTINENTS_DATA.length - 1,
-              Math.floor(self.progress * CONTINENTS_DATA.length)
-            );
-            if (stepIndex !== lastStep) {
-              lastStep = stepIndex;
-              setActiveContinent(CONTINENTS_DATA[stepIndex]);
-            }
-          },
-        },
-      });
-
-      return () => {
-        tl.kill();
-      };
-    },
-    { scope: sectionRef }
-  );
-
-  const handleSelectContinent = (continent) => {
-    setActiveContinent(continent);
-  };
-
   return (
     <section
-      ref={sectionRef}
       id="skills"
-      className="sectionContianer relative w-full h-screen min-h-[560px] sm:min-h-[640px] bg-[#070709] px-3 sm:px-6 md:px-8 py-3 sm:py-5 border-b-3 border-[#222020] overflow-hidden flex flex-col items-center justify-center"
+      style={{ borderColor: "var(--border)" }}
+      className="relative w-full py-12 sm:py-16 sky-section-white border-t"
     >
-      {/* Background Ambient Radial Lighting */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(139,92,246,0.06)_0%,rgba(0,0,0,0)_70%)] pointer-events-none" />
-
-      {/* Clean Centered Header */}
-      <div className="text-center pt-2 sm:pt-4 z-20 relative">
-        <h2 className="font-[tango] text-2xl sm:text-3xl md:text-4xl text-white tracking-wide">
-          Interactive Skill Globe
-        </h2>
-      </div>
-
-      {/* Centered 3D Globe with Animated SVG Constellation & Floating Tech Logos */}
-      <div className="relative w-full max-w-6xl mx-auto flex-1 flex items-center justify-center my-auto z-20">
-        <InteractiveGlobe
-          activeContinent={activeContinent}
-          onSelectContinent={handleSelectContinent}
-          scrollProgress={scrollProgress}
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-8 sm:space-y-9">
+        <SectionHeader
+          title="Tools &amp; technologies I"
+          accentWord="ship with."
+          description="A clean overview of my daily engineering toolkit across AI pipelines, full-stack web apps, and motion UI."
         />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {SKILL_GROUPS.map((group, groupIdx) => (
+            <Reveal key={group.title} delay={groupIdx * 0.06}>
+              <div className="glass-panel glass-panel-hover h-full p-6 sm:p-7 rounded-3xl flex flex-col justify-between gap-6">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: group.accent }}
+                    />
+                    <h3 className="font-headline font-bold text-lg sm:text-xl text-[var(--text-primary)]">
+                      {group.title}
+                    </h3>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 pl-5">
+                    {group.subtitle}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {group.items.map((skill) => (
+                    <Motion.div
+                      key={skill.name}
+                      whileHover={{ y: -2, scale: 1.02 }}
+                      transition={{ duration: 0.18 }}
+                      className="glass-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-[var(--text-primary)] shadow-xs"
+                    >
+                      <img
+                        src={skill.icon}
+                        alt=""
+                        className="w-4 h-4 sm:w-5 sm:h-5 object-contain rounded-xs shrink-0"
+                      />
+                      <span>{skill.name}</span>
+                    </Motion.div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
